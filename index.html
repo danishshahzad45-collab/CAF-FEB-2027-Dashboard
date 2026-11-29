@@ -83,6 +83,7 @@
  <section class="page" id="page-planner">
   <div class="section-head" style="margin-top:6px"><div><h2>Planner & exam calendar</h2><p>Countdowns, weekly structure and a reusable daily study log.</p></div><span class="tag teal">Attempt: February 2027</span></div>
   <div class="grid subject-grid" id="plannerExams"></div>
+  <div class="card" style="margin:14px 0"><div class="section-head" style="margin:0 0 8px"><div><h2>Lecture backlog & homework tracker</h2><p>Complete lectures in sequence. Tick lecture, classwork and homework separately; your progress is saved on this device.</p></div><span class="tag teal">7-day study plan</span></div><div class="notice"><b>Exam dates:</b> FAR1 — 1 Feb 2027 · MAC — 4 Feb 2027 · DSR — 9 Feb 2027. Sunday has no live class, but it remains a full self-study day.</div><div class="tabs" id="lectureTabs"><button class="active" data-lsub="FAR1">FAR1 backlog</button><button data-lsub="MA">MAC backlog</button><button data-lsub="DSR">DSR from start</button></div><div id="lectureTracker"></div></div>
   <div class="grid two-col" style="margin-top:18px">
    <div class="card"><h3>Recommended preparation phases</h3><div class="timeline">
     <div class="timeline-item"><strong>Phase 1 · Build coverage</strong><small>1–30 November 2026 • Complete first-pass learning and chapter notes across all three papers.</small></div>
@@ -587,7 +588,7 @@ function renderSessions(){let el=document.getElementById('sessionList');if(!el)r
 function saveSetting(k,v){state.settings[k]=v;save();if(k==='weeklyTarget'||k==='weekHours')updateWeekProgress()}
 function updateWeekProgress(){let target=Number(state.settings.weeklyTarget||48),hours=weeklySeconds()/3600,pct=target?Math.min(100,Math.round(hours/target*100)):0;const bar=document.getElementById('weekProgress'),txt=document.getElementById('weekProgressText'),pc=document.getElementById('weekProgressPct');if(bar)bar.style.width=pct+'%';if(txt)txt.textContent=hours.toFixed(1)+' of '+target+' hours logged this week';if(pc)pc.textContent=pct+'%'}
 
-function dailyTargetsNow(){const d=localDateString();if(d<'2027-01-01')return {FAR1:3600,MA:3600,DSR:5400,REVIEW:900};if(d<'2027-01-16')return {FAR1:5400,MA:3600,DSR:3600,REVIEW:900};if(d<'2027-02-01')return {FAR1:7200,MA:3600,DSR:1800,REVIEW:900};if(d<'2027-02-04')return {FAR1:0,MA:7200,DSR:5400,REVIEW:900};if(d<'2027-02-09')return {FAR1:0,MA:0,DSR:12600,REVIEW:900};return {FAR1:0,MA:0,DSR:0,REVIEW:0};}
+function dailyTargetsNow(){const d=localDateString();if(d<'2027-02-01')return {FAR1:9000,MA:9000,DSR:5400,REVIEW:1800};if(d<'2027-02-04')return {FAR1:0,MA:10800,DSR:7200,REVIEW:1800};if(d<'2027-02-09')return {FAR1:0,MA:0,DSR:14400,REVIEW:1800};return {FAR1:0,MA:0,DSR:0,REVIEW:0};}
 function dailyTargetTotal(){return Object.values(dailyTargetsNow()).reduce((a,b)=>a+b,0);}
 const SUBJECT_NAMES={FAR1:'FAR 1',MA:'Management Accounting',DSR:'Data, Systems & Risks',REVIEW:'Mixed revision'};
 const DAILY_SCHEDULE=[
@@ -603,23 +604,18 @@ const DAILY_SCHEDULE=[
  {time:'8:00–9:00 PM',title:'Data, Systems & Risks class',sub:'DSR',kind:'class',row:'class'}
 ];
 function dailyScheduleNow(){
- const d=localDateString();
- let morning='MA',mid=[['10:00–11:30 AM','DSR']],aft='FAR1';
- if(d>='2027-01-01'&&d<'2027-01-16'){morning='MA';mid=[['10:00–11:30 AM','FAR1']];aft='DSR';}
- else if(d>='2027-01-16'&&d<'2027-02-01'){morning='MA';mid=[['10:00–11:00 AM','FAR1'],['11:00–11:30 AM','DSR']];aft='FAR1';}
- else if(d>='2027-02-01'&&d<'2027-02-04'){morning='MA';mid=[['10:00–11:30 AM','DSR']];aft='MA';}
- else if(d>='2027-02-04'&&d<'2027-02-09'){morning='DSR';mid=[['10:00–11:30 AM','DSR']];aft='DSR';}
- const title={MA:'Timed numerical practice',FAR1:'Timed FAR question practice',DSR:'Deep DSR study + written practice'};
- const rows=[{time:'6:15–7:15 AM',title:title[morning],sub:morning,kind:'self',row:'study'},
- {time:'7:30–9:00 AM',title:'Management Accounting class',sub:'MA',kind:'class',row:'class'},
- {time:'9:00–10:00 AM',title:'Breakfast / rest / prayer',sub:'',kind:'break',row:'break'}];
- mid.forEach(([time,sub])=>rows.push({time,title:title[sub],sub,kind:'self',row:'study'}));
- rows.push({time:'11:30 AM–12:30 PM',title:'Break / prayer / reset',sub:'',kind:'break',row:'break'});
- rows.push({time:'12:30–1:30 PM',title:title[aft],sub:aft,kind:'self',row:'study'});
- rows.push({time:'1:45–3:30 PM',title:'FAR 1 class',sub:'FAR1',kind:'class',row:'class'});
- rows.push({time:'3:30–5:30 PM',title:'Lunch / rest / prayer / walk',sub:'',kind:'break',row:'break'});
- rows.push({time:'5:30–5:45 PM',title:'Error log + active recall',sub:'REVIEW',kind:'self',row:'study'});
- rows.push({time:'8:00–9:00 PM',title:'Data, Systems & Risks class',sub:'DSR',kind:'class',row:'class'});
+ const d=localDateString(),day=new Date(d+'T00:00:00').getDay(),isSunday=day===0;
+ const rows=[
+ {time:'6:00–7:30 AM',title:'MA — sequential lecture / classwork / homework (Block 1)',sub:'MA',kind:'self',row:'study'},
+ {time:'7:30–9:00 AM',title:isSunday?'MA — sequential lecture / classwork / homework (Block 2)':'Management Accounting live class',sub:'MA',kind:'class',row:isSunday?'study':'class'},
+ {time:'9:15–10:45 AM',title:'MA — sequential lecture / classwork / homework (Block 2)',sub:'MA',kind:'self',row:'study'},
+ {time:'11:00 AM–12:30 PM',title:'DSR — lecture + notes + practice',sub:'DSR',kind:'self',row:'study'},
+ {time:'1:45–3:30 PM',title:isSunday?'FAR1 — sequential lecture / classwork / homework (Block 1)':'FAR1 live class',sub:'FAR1',kind:isSunday?'self':'class',row:isSunday?'study':'class'},
+ {time:'3:45–5:15 PM',title:'FAR1 — sequential lecture / classwork / homework (Block 2)',sub:'FAR1',kind:'self',row:'study'},
+ {time:'8:00–9:00 PM',title:'DSR — revision / question practice',sub:'DSR',kind:'self',row:'study'},
+ {time:'9:00–9:20 PM',title:'Daily recall + update lecture tracker',sub:'REVIEW',kind:'self',row:'study'}
+ ];
+ if(isSunday){rows.splice(1,1,{time:'7:30–9:00 AM',title:'MA — sequential lecture / classwork / homework (Block 2)',sub:'MA',kind:'self',row:'study'});}
  return rows;
 }
 
@@ -658,7 +654,15 @@ function renderResources(){document.getElementById('resourceGrid').innerHTML=RES
 function exportBackup(){let blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='CAF-Feb-2027-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href);document.getElementById('backupStatus').textContent='Backup exported.'}
 function importBackup(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let data=JSON.parse(r.result);if(!data||typeof data!=='object')throw 0;state=Object.assign(defaultState(),data);if(!Array.isArray(state.attempts))state.attempts=[];save();init();document.getElementById('backupStatus').textContent='Backup imported successfully.'}catch(err){alert('This file is not a valid CAF dashboard backup.')}};r.readAsText(f);e.target.value=''}
 function resetAll(){if(!confirm('This will permanently erase all saved progress in this browser. Export a backup first. Continue?'))return;localStorage.removeItem(STORE);state=defaultState();init()}
-function init(){let now=new Date();document.getElementById('todayLabel').textContent=now.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'});document.getElementById('weeklyTarget').value=state.settings.weeklyTarget||48;document.getElementById('weekFocus').value=state.settings.weekFocus||'Balanced — all three papers';document.getElementById('dailyTarget').value=state.settings.dailyTarget||3.75;document.getElementById('studyNotes').value=state.settings.studyNotes||'';renderStats();renderSubjects('subjectCards');renderSubjects('plannerExams');renderTasks();renderNextDates();renderSyllabusTabs();practiceSetChanged();renderCheckerConnection();renderRubric();renderMistakes();renderSessions();renderResources();updateWeekProgress();renderClock();renderCombined();renderRevisionMock();if(state.timer&&state.timer.recovered){let tm=document.getElementById('timerMessage');if(tm)tm.textContent='An unfinished timer was recovered as paused. Check the displayed session, then Resume or End & save.';state.timer.recovered=false;save();}let online=navigator.onLine;document.getElementById('netLabel').textContent=online?'Online now • local saving active':'Offline-ready • local mode';document.querySelector('.connection .dot').style.background=online?'#3fc18b':'#d9a343'}
+const LECTURE_TRACK_KEY='caf_feb27_lecture_tracker_v1';
+function loadLectureTrack(){try{return JSON.parse(localStorage.getItem(LECTURE_TRACK_KEY)||'{}')||{}}catch(e){return {}}}
+function saveLectureTrack(x){localStorage.setItem(LECTURE_TRACK_KEY,JSON.stringify(x))}
+let lectureTrack=loadLectureTrack(),activeLectureTab='FAR1';
+function lectureItems(sub){if(sub==='FAR1')return Array.from({length:23},(_,i)=>46+i);if(sub==='MA')return Array.from({length:15},(_,i)=>55+i);return Array.from({length:60},(_,i)=>i+1)}
+function renderLectureTracker(){const el=document.getElementById('lectureTracker');if(!el)return;const items=lectureItems(activeLectureTab),key=sub=>activeLectureTab+'_'+sub;const done=items.filter(n=>{let x=lectureTrack[key(n)]||{};return x.lecture&&x.classwork&&x.homework}).length;el.innerHTML='<div class="progress-meta"><span>'+ (activeLectureTab==='FAR1'?'FAR1':activeLectureTab==='MA'?'Management Accounting':'DSR')+' · '+done+' / '+items.length+' fully completed</span><span>'+Math.round(done/items.length*100)+'%</span></div><div class="progress-track"><span style="width:'+Math.round(done/items.length*100)+'%"></span></div>'+items.map(n=>{let x=lectureTrack[key(n)]||{};return '<div class="topic"><div class="topic-body"><strong>Lecture '+n+'</strong><div class="toolbar" style="margin-top:8px;gap:14px;flex-wrap:wrap">'+['lecture','classwork','homework'].map(k=>'<label style="font-size:11px;display:flex;align-items:center;gap:5px"><input type="checkbox" '+(x[k]?'checked':'')+' onchange="setLectureTick(\''+activeLectureTab+'\','+n+',\''+k+'\',this.checked)"> '+(k==='lecture'?'Watched / understood':k==='classwork'?'Classwork':'Homework')+'</label>').join('')+'</div></div></div>'}).join('')+'<p class="small-muted">FAR1 starts at 46 because you reported completion through 45. MAC starts at 55 because you reported completion through 54. DSR starts at Lecture 1; add or adjust its lecture sequence as your class information becomes available.</p>'}
+function setLectureTick(sub,n,k,v){lectureTrack[sub+'_'+n]=lectureTrack[sub+'_'+n]||{};lectureTrack[sub+'_'+n][k]=v;saveLectureTrack(lectureTrack);renderLectureTracker()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-lsub]');if(!b)return;activeLectureTab=b.dataset.lsub;document.querySelectorAll('[data-lsub]').forEach(x=>x.classList.toggle('active',x===b));renderLectureTracker()});
+function init(){let now=new Date();document.getElementById('todayLabel').textContent=now.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'});document.getElementById('weeklyTarget').value=state.settings.weeklyTarget||48;document.getElementById('weekFocus').value=state.settings.weekFocus||'Balanced — all three papers';document.getElementById('dailyTarget').value=state.settings.dailyTarget||3.75;document.getElementById('studyNotes').value=state.settings.studyNotes||'';renderStats();renderSubjects('subjectCards');renderSubjects('plannerExams');renderTasks();renderNextDates();renderSyllabusTabs();practiceSetChanged();renderCheckerConnection();renderRubric();renderMistakes();renderSessions();renderResources();updateWeekProgress();renderClock();renderCombined();renderRevisionMock();renderLectureTracker();if(state.timer&&state.timer.recovered){let tm=document.getElementById('timerMessage');if(tm)tm.textContent='An unfinished timer was recovered as paused. Check the displayed session, then Resume or End & save.';state.timer.recovered=false;save();}let online=navigator.onLine;document.getElementById('netLabel').textContent=online?'Online now • local saving active':'Offline-ready • local mode';document.querySelector('.connection .dot').style.background=online?'#3fc18b':'#d9a343'}
 window.addEventListener('pagehide',()=>{if(state.timer&&state.timer.running)pauseTimer(true);});
 if(timerTick)clearInterval(timerTick);timerTick=setInterval(()=>{if(state.timer&&state.timer.running){renderTimer();if(Date.now()-lastTimerSave>5000){state.timer.elapsed=timerElapsed();state.timer.startedAt=Date.now();save();lastTimerSave=Date.now();}}},1000);
 window.addEventListener('online',()=>{document.getElementById('netLabel').textContent='Online now • local saving active';document.querySelector('.connection .dot').style.background='#3fc18b'});window.addEventListener('offline',()=>{document.getElementById('netLabel').textContent='Offline-ready • local mode';document.querySelector('.connection .dot').style.background='#d9a343'});
